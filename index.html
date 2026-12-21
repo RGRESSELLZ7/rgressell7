@@ -1292,6 +1292,12 @@
     color:#171106;display:flex;align-items:center;justify-content:center}
   .install-close{display:block;width:100%;margin-top:18px;padding:14px;border:none;border-radius:14px;
     background:linear-gradient(120deg,var(--gold2),var(--gold));color:#171106;font-weight:900;font-size:16px;cursor:pointer}
+
+  /* ---------- fotos completas y descripcion completa ---------- */
+  .detail-img img,.slide-img img,.zoom-face img,.top5-card img{object-fit:contain !important;background:#0c0c10}
+  .zoom-back{overflow-y:auto !important;padding-bottom:18px}
+  .note-bar-row{margin:7px 0 !important}
+  .occasion-box{margin-top:10px !important}
 </style>
 </head>
 <body>
@@ -3281,13 +3287,13 @@ function initZoomFlipDrag(id){
     const dt = Math.max(now - lastT, 1);
     velocity = ((e.clientX - lastX) / dt) * 16;
     lastX = e.clientX; lastT = now;
-    angle = Math.max(0, Math.min(180, startAngle + (e.clientX - startX) * 0.72));
+    angle = Math.max(-180, Math.min(180, startAngle + (e.clientX - startX) * 0.72));
     apply();
   });
   window.addEventListener('pointerup', () => {
     if(!dragging) return;
     dragging = false;
-    angle = angle > 90 ? 180 : 0;
+    angle = angle > 90 ? 180 : (angle < -90 ? -180 : 0);
     card.style.transition = 'transform .55s cubic-bezier(.2,.8,.3,1.12)';
     apply();
   });
