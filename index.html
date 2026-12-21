@@ -2092,7 +2092,7 @@ const NOTE_DEFS = [
   ['amaderado','🪵 Amaderado','🪵 Woody'],['intenso','🔥 Intenso','🔥 Intense'],['citrico','🍋 Cítrico','🍋 Citrus'],
   ['frutal','🍓 Frutal','🍓 Fruity'],['vainilla','🍦 Vainilla','🍦 Vanilla'],['especiado','🌶️ Especiado','🌶️ Spicy']
 ];
-const NOTE_EMOJI = {dulce:'🍯',fresco:'🌊',floral:'🌸',amaderado:'🪵',intenso:'🔥',citrico:'🍋',frutal:'🍓',vainilla:'🍦',especiado:'🌶️',ambar:'✨'};
+const NOTE_EMOJI = {dulce:'🍬',fresco:'💧',floral:'🌸',amaderado:'🌲',intenso:'🔥',citrico:'🍋',frutal:'🍓',vainilla:'🌼',especiado:'🌶️',ambar:'🟠'};
 let audFilter = 'todos', noteFilter = null;
 function renderNoteFilters(){
   const wrap = document.getElementById('note-filters');
@@ -3215,9 +3215,34 @@ const REAL_NOTES = {
   'Sauvage': [['bergamota',30],['pimienta',16],['lavanda',18],['geranio',12],['ambroxan',16],['cedro',8]]
 };
 const NOTE_BAR_COLORS = ['#f59e0b','#22c55e','#f9a8d4','#d97706','#ec4899','#9333ea','#38bdf8'];
+const FAMILY_NOTES = {
+  fresco:[['bergamota',28],['notas acuáticas',24],['menta',16],['almizcle',18]],
+  citrico:[['limón',30],['bergamota',24],['naranja',20],['almizcle',14]],
+  floral:[['jazmín',28],['rosa',24],['peonía',20],['almizcle',16]],
+  dulce:[['caramelo',28],['vainilla',24],['haba tonka',20],['almizcle',14]],
+  vainilla:[['vainilla',34],['haba tonka',22],['ámbar',20],['almizcle',14]],
+  frutal:[['manzana',26],['pera',22],['frutos rojos',22],['almizcle',16]],
+  amaderado:[['cedro',30],['sándalo',26],['vetiver',20],['almizcle',14]],
+  especiado:[['pimienta',26],['canela',22],['cardamomo',20],['ámbar',18]],
+  intenso:[['ámbar',30],['cuero',24],['pachulí',20],['almizcle',16]],
+  ambar:[['ámbar',34],['vainilla',22],['benjuí',20],['almizcle',14]]
+};
 function realNoteRows(p){
   const key = Object.keys(REAL_NOTES).find(k => p.name.toLowerCase().includes(k.toLowerCase()));
-  if(!key) return null;
+  if(!key){
+    const fams = (p.note||'fresco').split(' ').filter(Boolean);
+    const rows = [];
+    fams.forEach((f,fi)=>{
+      (FAMILY_NOTES[f]||FAMILY_NOTES.fresco).forEach(([n,pct])=>{
+        if(!rows.find(r=>r[0]===n)) rows.push([n, Math.max(8, pct - fi*7)]);
+      });
+    });
+    return rows.slice(0,6).map(([note,pct],k) => `
+    <div class="note-bar-row">
+      <div class="note-bar-head"><span>${noteName(note)}</span><b>${pct}%</b></div>
+      <div class="note-bar"><i style="--w:${pct*2.6}%;background:linear-gradient(90deg,${NOTE_BAR_COLORS[k%7]},#e9c979)"></i></div>
+    </div>`).join('');
+  }
   return REAL_NOTES[key].slice(0,6).map(([note,pct],k) => `
     <div class="note-bar-row">
       <div class="note-bar-head"><span>${noteName(note)}</span><b>${pct}%</b></div>
@@ -3256,32 +3281,15 @@ function initZoomFlipDrag(id){
     const dt = Math.max(now - lastT, 1);
     velocity = ((e.clientX - lastX) / dt) * 16;
     lastX = e.clientX; lastT = now;
-    angle = startAngle + (e.clientX - startX) * 0.72;
+    angle = Math.max(0, Math.min(180, startAngle + (e.clientX - startX) * 0.72));
     apply();
   });
   window.addEventListener('pointerup', () => {
     if(!dragging) return;
     dragging = false;
-    let v = Math.max(-15, Math.min(15, velocity * 0.72)); // limite suave
-    if(Math.abs(v) < 2.2){
-      angle = Math.round(angle / 180) * 180;
-      card.style.transition = 'transform .55s cubic-bezier(.2,.8,.3,1.12)';
-      apply();
-      return;
-    }
-    card.style.transition = 'none';
-    function spin(){
-      angle += v;
-      v *= 0.92;
-      apply();
-      if(Math.abs(v) > 2.2){ raf = requestAnimationFrame(spin); }
-      else {
-        angle = Math.round(angle / 180) * 180;
-        card.style.transition = 'transform .6s cubic-bezier(.2,.8,.3,1.12)';
-        apply();
-      }
-    }
-    raf = requestAnimationFrame(spin);
+    angle = angle > 90 ? 180 : 0;
+    card.style.transition = 'transform .55s cubic-bezier(.2,.8,.3,1.12)';
+    apply();
   });
 }
 
