@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>RG RESSELLZ — Demo tienda premium</title>
+<title>RG RESSELLZ — Mayoreo · Perfumes · Ropa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -1298,6 +1298,18 @@
   .zoom-back{overflow-y:auto !important;padding-bottom:18px}
   .note-bar-row{margin:7px 0 !important}
   .occasion-box{margin-top:10px !important}
+
+  /* ---------- modo navideno promo ---------- */
+  .promo-navidad{position:relative;z-index:6;text-align:center;padding:16px 14px;
+    background:linear-gradient(120deg,#0d2b1a,#7a1620 55%,#0d2b1a);
+    border-bottom:2px solid var(--gold);color:#fff8e6}
+  .promo-navidad .big{font-size:clamp(19px,5.4vw,27px);font-weight:900;line-height:1.25}
+  .promo-navidad .big b{color:#ffd278}
+  .promo-navidad .sub{font-size:14px;font-weight:700;margin-top:5px;color:#ffe9bd}
+  .snow{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+  .snow i{position:absolute;top:-12px;border-radius:50%;background:rgba(255,255,255,.75);
+    animation:snowfall linear infinite}
+  @keyframes snowfall{to{transform:translateY(108vh) translateX(24px)}}
 </style>
 </head>
 <body>
@@ -1328,6 +1340,11 @@
   <div class="intro-bar"><i></i></div>
 </div>
 
+<div class="promo-navidad">
+  <div class="big" data-es="🎄 Solo los primeros 3 clientes: cada perfume <b>$67</b>" data-en="🎄 Only the first 3 customers: each perfume <b>$67</b>">🎄 Solo los primeros 3 clientes: cada perfume <b>$67</b></div>
+  <div class="sub" data-es="👕 Ropa: promoción súper especial · 🎁 Al comprar participas por un premio · Termina el 24 de diciembre" data-en="👕 Clothing: super special promo · 🎁 Buy and enter to win a prize · Ends December 24">👕 Ropa: promoción súper especial · 🎁 Al comprar participas por un premio · Termina el 24 de diciembre</div>
+</div>
+<div class="snow" id="snow"></div>
 <div class="countdown" id="countdown"></div>
 <header>
   <div class="logo">RG <span>RESSELLZ</span></div>
@@ -3420,6 +3437,21 @@ function openInstall(){
   document.getElementById('install-modal').classList.add('open');
 }
 function closeInstall(){ document.getElementById('install-modal').classList.remove('open'); }
+
+
+(function(){
+  const box=document.getElementById('snow'); if(!box) return;
+  for(let i=0;i<36;i++){
+    const s=document.createElement('i');
+    const size=3+Math.random()*4;
+    s.style.left=(Math.random()*100)+'vw';
+    s.style.width=size+'px'; s.style.height=size+'px';
+    s.style.opacity=(0.35+Math.random()*0.5).toFixed(2);
+    s.style.animationDuration=(7+Math.random()*7)+'s';
+    s.style.animationDelay=(-Math.random()*10)+'s';
+    box.appendChild(s);
+  }
+})();
 
 /* ---------- carrito ---------- */
 let cart = [];
