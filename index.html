@@ -1788,7 +1788,7 @@
   <p data-es="✅ Confirmamos disponibilidad antes de pagar" data-en="✅ We confirm availability before you pay">✅ Confirmamos disponibilidad antes de pagar</p>
 </footer>
 
-<button class="gift-float" onclick="openRoulette()" aria-label="Ruleta de premios">🎁</button>
+<button class="gift-float" id="gift-float" onclick="openRoulette()" aria-label="Ruleta de premios">🎁</button>
 <button class="cart-float" id="cart-float" onclick="openCart()">🛒 <span id="cart-count">0</span></button>
 <a class="wa-float" href="https://wa.me/18453000170" target="_blank" aria-label="WhatsApp">💬</a>
 
@@ -1831,10 +1831,10 @@
 
 <div class="roulette-modal" id="roulette-modal">
   <div class="roulette-box">
-    <h3 data-es="🎄 Ruleta de Navidad" data-en="🎄 Christmas Roulette">🎄 Ruleta de Navidad</h3>
+    <h3 id="roulette-title">🎆 Ruleta de Año Nuevo</h3>
     <p id="roulette-sub" data-es="Gira y gana un premio para tu pedido" data-en="Spin and win a prize for your order">Gira y gana un premio para tu pedido</p>
     <div class="wheel-wrap">
-      <div class="wheel-pointer">🎅</div>
+      <div class="wheel-pointer" id="wheel-pointer">🎆</div>
       <canvas id="wheel" width="600" height="600"></canvas>
     </div>
     <div class="roulette-result" id="roulette-result"></div>
@@ -1864,16 +1864,16 @@ const T = {
   es:{order:'Pedir', add:'Agregar al pedido', added:'✅ Agregado', special:'Precio especial por mensaje',
       similar:'✨ Perfumes similares', trust:'✅ Confirmamos disponibilidad antes de pagar · Entrega local o recogida · Zelle y Cash App',
       showing:n=>n+' productos', wsShowing:n=>n+' fragancias en mayoreo', tapHint:'Toca la botella 💥', tapHintRopa:'Toca la prenda 💥', similarRopa:'✨ También te puede gustar',
-      empty:'Tu pedido está vacío', spins:n=>'Te quedan '+n+' giros', noSpins:'Ya usaste tus 3 giros 🎄',
-      won:p=>'🎉 ¡Ganaste '+p+'!', retry:'Sigue intentando 🍀', claim:p=>'Hola, giré la ruleta de Navidad y gané: '+p+'. ¿Me lo aplicas en mi pedido?',
+      empty:'Tu pedido está vacío', spins:n=>'Te quedan '+n+' giros', noSpins:'Ya usaste tus 3 giros 🎁',
+      won:p=>'🎉 ¡Ganaste '+p+'!', retry:'Sigue intentando 🍀', claim:p=>'Hola, giré la ruleta del fin de semana y gané: '+p+'. ¿Me lo aplicas en mi pedido?',
       cartMsg:items=>'Hola, quiero pedir:\n'+items.map((n,i)=>{const p=DATA.retail.find(r=>r.name===n);const pr=priceFor(p);return (i+1)+'. '+n+(pr?' — $'+pr:'');}).join('\n')+'\nTotal perfumes: $'+cartTotal()+'\n¿Me confirmas disponibilidad?',
       ask:p=>'Hola, quiero pedir el '+p+'. ¿Me confirmas disponibilidad?',
       wsAsk:p=>'Hola, me interesa el '+p+' en mayoreo. ¿Me confirmas disponibilidad?'},
   en:{order:'Order', add:'Add to order', added:'✅ Added', special:'Special price by message',
       similar:'✨ Similar fragrances', trust:'✅ We confirm availability before you pay · Local delivery or pickup · Zelle & Cash App',
       showing:n=>n+' products', wsShowing:n=>n+' wholesale fragrances', tapHint:'Tap the bottle 💥', tapHintRopa:'Tap the item 💥', similarRopa:'✨ You may also like',
-      empty:'Your order is empty', spins:n=>'You have '+n+' spins left', noSpins:'You used your 3 spins 🎄',
-      won:p=>'🎉 You won '+p+'!', retry:'Try again 🍀', claim:p=>'Hi, I spun the Christmas roulette and won: '+p+'. Can you apply it to my order?',
+      empty:'Your order is empty', spins:n=>'You have '+n+' spins left', noSpins:'You used your 3 spins 🎁',
+      won:p=>'🎉 You won '+p+'!', retry:'Try again 🍀', claim:p=>'Hi, I spun the weekend roulette and won: '+p+'. Can you apply it to my order?',
       cartMsg:items=>'Hi, I want to order:\n'+items.map((n,i)=>{const p=DATA.retail.find(r=>r.name===n);const pr=priceFor(p);return (i+1)+'. '+n+(pr?' — $'+pr:'');}).join('\n')+'\nPerfume total: $'+cartTotal()+'\nCan you confirm availability?',
       ask:p=>'Hi, I want to order the '+p+'. Can you confirm availability?',
       wsAsk:p=>'Hi, I am interested in the '+p+' wholesale. Can you confirm availability?'}
@@ -1900,7 +1900,7 @@ function setLang(l){
   document.documentElement.lang = l;
   document.getElementById('search').placeholder = l==='es' ? '🔎 Busca por nombre o marca…' : '🔎 Search by name or brand…';
   document.getElementById('ws-search').placeholder = l==='es' ? '🔎 Busca en mayoreo…' : '🔎 Search wholesale…';
-  renderCatalog(); renderWholesale(); renderRopa(); updateSpins(); renderWeather(); nextBattle(); renderGift();
+  renderCatalog(); renderWholesale(); renderRopa(); updateSpins(); setupRoulette(); renderWeather(); nextBattle(); renderGift();
 renderDaily();
 renderTop5();
 renderHeroTop5();
@@ -3543,14 +3543,37 @@ function drawWheel(){
   ctx.fillStyle = '#0a0a0c'; ctx.fill();
   ctx.strokeStyle = '#e8cf8f'; ctx.lineWidth = 4; ctx.stroke();
   ctx.font = '44px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('🎄', cx, cy + 2);
+  ctx.fillText(rouletteTheme().emoji, cx, cy + 2);
 }
 function updateSpins(){
   document.getElementById('spins-left').textContent =
     spinsLeft > 0 ? T[lang].spins(spinsLeft) : T[lang].noSpins;
   document.getElementById('spin-btn').style.opacity = spinsLeft > 0 ? '1' : '.45';
 }
+/* Ruleta solo fines de semana, temática según temporada (pedido de Ruben 30-dic-2026) */
+function rouletteTheme(){
+  const d=new Date(), m=d.getMonth()+1, day=d.getDate();
+  if((m===12&&day>=26)||(m===1&&day<=2)) return {emoji:'🎆', es:'Ruleta de Año Nuevo', en:'New Year Roulette'};
+  if(m===12) return {emoji:'🎄', es:'Ruleta de Navidad', en:'Christmas Roulette'};
+  if(m===2&&day<=14) return {emoji:'💘', es:'Ruleta de San Valentín', en:'Valentine Roulette'};
+  if(m===10&&day>=25) return {emoji:'🎃', es:'Ruleta de Halloween', en:'Halloween Roulette'};
+  if(m===11) return {emoji:'🖤', es:'Ruleta Black Friday', en:'Black Friday Roulette'};
+  if(m===1||m===2) return {emoji:'❄️', es:'Ruleta de Invierno', en:'Winter Roulette'};
+  if(m>=3&&m<=5) return {emoji:'🌸', es:'Ruleta de Primavera', en:'Spring Roulette'};
+  if(m>=6&&m<=8) return {emoji:'☀️', es:'Ruleta de Verano', en:'Summer Roulette'};
+  return {emoji:'🍂', es:'Ruleta de Otoño', en:'Fall Roulette'};
+}
+function setupRoulette(){
+  const th=rouletteTheme(), weekend=[0,6].includes(new Date().getDay());
+  const btn=document.getElementById('gift-float');
+  if(btn){ btn.style.display=weekend?'':'none'; btn.textContent=th.emoji; }
+  const title=document.getElementById('roulette-title');
+  if(title) title.textContent=th.emoji+' '+(lang==='es'?th.es:th.en);
+  const pointer=document.getElementById('wheel-pointer');
+  if(pointer) pointer.textContent=th.emoji;
+}
 function openRoulette(){
+  setupRoulette();
   document.getElementById('roulette-modal').classList.add('open');
   drawWheel(); updateSpins();
 }
